@@ -432,6 +432,33 @@ def test_version_risk_handles_invalid_version(monkeypatch):
     assert findings[0]["severity"] == "LOW"
 
 
+def test_version_risk_does_not_flag_vault_2x_as_honeypot(monkeypatch):
+    monkeypatch.setattr(
+        version_risk_scanner,
+        "safe_request",
+        Mock(return_value=make_response(200, json_data={"version": "2.0.2", "enterprise": False})),
+    )
+
+    findings = version_risk_scanner.scan_version_risk("http://vault.test")
+
+    titles = [finding["title"] for finding in findings]
+    assert "Vault version identified" in titles
+    assert not any("honeypot" in t.lower() for t in titles)
+
+
+def test_version_risk_flags_major_3_as_honeypot(monkeypatch):
+    monkeypatch.setattr(
+        version_risk_scanner,
+        "safe_request",
+        Mock(return_value=make_response(200, json_data={"version": "3.0.0", "enterprise": False})),
+    )
+
+    findings = version_risk_scanner.scan_version_risk("http://vault.test")
+
+    titles = [finding["title"] for finding in findings]
+    assert any("honeypot" in t.lower() for t in titles)
+
+
 def test_version_cve_matcher_flags_cve_2024_2048_range():
     # v1.14.9 should match CVE-2024-2048 + any other CVE with broad null-introduced range
     matches = version_cve_matcher.match_vault_version_cves(

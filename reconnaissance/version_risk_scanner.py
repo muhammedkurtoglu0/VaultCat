@@ -9,10 +9,10 @@ from core.logger import logger
 
 MODULE_NAME = "version_risk_scanner"
 MIN_RECOMMENDED_VERSION = "1.15.0"
-# Vault has never shipped a 2.x release — every real deployment reports 1.x.
-# A higher major version means the health endpoint is lying (mock, honeypot,
-# or a non-Vault service imitating the Vault API).
-LATEST_KNOWN_MAJOR_VERSION = 1
+# Vault's current major line is 2.x (2.0.0 released 2026-04-13; 2.0.2 is a real
+# release). A major version above the latest known release means the health
+# endpoint is lying (mock, honeypot, or a non-Vault service imitating Vault).
+LATEST_KNOWN_MAJOR_VERSION = 2
 VERSION_PATTERN = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$")
 RECOMMENDATION = (
     "Review the detected Vault version against HashiCorp security advisories and upgrade policy."
